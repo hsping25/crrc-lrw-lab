@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRRC v8 × LRW v1.4.2 — Unified Interactive Web Lab (KO / EN / ZH)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .tab-btn[aria-selected="true"] {
+      background-color: #0F4C75;
+      color: #FFFFFF;
+      border-color: #0F4C75;
+    }
+    .tab-btn[aria-selected="false"] {
+      background-color: #FFFFFF;
+      color: #334155;
+      border-color: #CBD5E1;
+    }
+    .seg-btn[aria-pressed="true"] {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      border-color: #0F172A;
+    }
+    .seg-btn[aria-pressed="false"] {
+      background-color: #FFFFFF;
+      color: #475569;
+      border-color: #CBD5E1;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <div class="max-w-6xl mx-auto px-4 py-5 sm:px-6 space-y-5">
+
+    <!-- TOP HEADER -->
+    <header class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+        <div class="space-y-1.5 max-w-3xl">
+          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-800 bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full">
+            <span>ZERO-INSTALL INTERACTIVE LAB</span>
+            <span class="text-slate-300">•</span>
+            <span>RTX 3060 / L4 / A100 GROUNDED</span>
+          </div>
+          <h1 id="hero-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight"></h1>
+          <p id="hero-sub" class="text-sm text-slate-600 leading-relaxed"></p>
+        </div>
+
+        <!-- Language & Easy/Expert Switchers -->
+        <div class="flex flex-col sm:flex-row lg:flex-col gap-2 shrink-0">
+          <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 gap-1" role="group" aria-label="Language">
+            <button type="button" class="seg-btn px-2.5 py-1.5 text-xs font-bold rounded-lg border transition" data-lang="ko" aria-pressed="true">한국어</button>
+            <button type="button" class="seg-btn px-2.5 py-1.5 text-xs font-bold rounded-lg border transition" data-lang="en" aria-pressed="false">English</button>
+            <button type="button" class="seg-btn px-2.5 py-1.5 text-xs font-bold rounded-lg border transition" data-lang="zh" aria-pressed="false">中文</button>
+          </div>
+          <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 gap-1" role="group" aria-label="Mode">
+            <button type="button" id="btn-mode-easy" class="seg-btn px-3 py-1.5 text-xs font-bold rounded-lg border transition flex-1 whitespace-nowrap" data-mode="easy" aria-pressed="true"></button>
+            <button type="button" id="btn-mode-expert" class="seg-btn px-3 py-1.5 text-xs font-bold rounded-lg border transition flex-1 whitespace-nowrap" data-mode="expert" aria-pressed="false"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mandatory Disclosure & GitHub Links -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-600">
+        <p id="disclosure-text" class="leading-relaxed"></p>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="https://github.com/hsping25/crrc" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold hover:bg-slate-100 transition">GitHub: CRRC v8 ↗</a>
+          <a href="https://github.com/hsping25/lrw" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold hover:bg-slate-100 transition">GitHub: LRW v1.4.2 ↗</a>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <nav class="flex flex-wrap gap-2 pt-1" role="tablist">
+        <button type="button" id="tab-btn-crrc" class="tab-btn px-4 py-2 text-sm font-bold rounded-xl border transition" role="tab" aria-selected="true" data-tab="crrc"></button>
+        <button type="button" id="tab-btn-lrw" class="tab-btn px-4 py-2 text-sm font-bold rounded-xl border transition" role="tab" aria-selected="false" data-tab="lrw"></button>
+        <button type="button" id="tab-btn-lab" class="tab-btn px-4 py-2 text-sm font-bold rounded-xl border transition" role="tab" aria-selected="false" data-tab="lab"></button>
+      </nav>
+    </header>
+
+    <!-- ====================================================================== -->
+    <!-- TAB 1: CRRC v8 -->
+    <!-- ====================================================================== -->
+    <section id="panel-crrc" class="space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 id="crrc-heading" class="text-base font-bold text-slate-900"></h2>
+            <p id="crrc-desc" class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed"></p>
+          </div>
+          <div id="crrc-preset-row" class="flex flex-wrap gap-1.5 shrink-0"></div>
+        </div>
+
+        <!-- Step Playback Controls -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-crrc-play" class="px-3 py-1.5 rounded-lg bg-sky-800 hover:bg-sky-700 text-white text-xs font-bold transition"></button>
+              <button type="button" id="btn-crrc-reset" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold transition"></button>
+            </div>
+            <div id="crrc-step-label" class="text-xs font-bold text-sky-900"></div>
+          </div>
+          <input id="crrc-step-slider" type="range" min="1" max="8" value="8" class="w-full accent-sky-700" />
+          <div class="text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-700">
+            <span id="crrc-cur-sent-lbl" class="font-bold text-slate-500"></span>
+            <span id="crrc-cur-sent" class="font-medium text-slate-900"></span>
+          </div>
+        </div>
+
+        <!-- Side-by-Side 4-Slot Dashboards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Left: Closed CRRC -->
+          <div class="border border-slate-200 rounded-2xl p-4 bg-white space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div id="crrc-left-title" class="text-sm font-bold text-slate-800"></div>
+                <div id="crrc-left-sub" class="text-xs text-slate-500"></div>
+              </div>
+              <span id="crrc-left-badge" class="text-xs font-bold px-2.5 py-1 rounded-full"></span>
+            </div>
+            <div id="crrc-left-slots" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- Right: CRRC v8 + 0-BP LRW -->
+          <div class="border-2 border-sky-600 rounded-2xl p-4 bg-sky-50/40 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div id="crrc-right-title" class="text-sm font-bold text-sky-950"></div>
+                <div id="crrc-right-sub" class="text-xs text-sky-700"></div>
+              </div>
+              <span id="crrc-right-badge" class="text-xs font-bold px-2.5 py-1 rounded-full"></span>
+            </div>
+            <div id="crrc-right-slots" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Summary Note -->
+        <p id="crrc-summary-note" class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3 leading-relaxed"></p>
+      </div>
+
+      <!-- EXPERT ONLY: Step Trace Table & Stage 7h Metrics -->
+      <div id="crrc-expert-panel" class="hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="crrc-trace-title" class="text-sm font-bold text-slate-900"></h3>
+            <span class="text-xs font-mono text-slate-500">L20 Sink-Free Whitened · Slot-0 (W₀=I) · z₁ ≥ 2.0 · Core+LRW 1.46–2.03%</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-2">#</th>
+                  <th class="py-2 pr-3">Event Sentence</th>
+                  <th class="py-2 pr-3">Route</th>
+                  <th class="py-2 pr-3">Gate / z₁</th>
+                  <th class="py-2">CRRC v8 + LRW State</th>
+                </tr>
+              </thead>
+              <tbody id="crrc-trace-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- TAB 2: LRW v1.4.2 -->
+    <!-- ====================================================================== -->
+    <section id="panel-lrw" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Controls Column -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <div>
+            <h2 id="lrw-heading" class="text-base font-bold text-slate-900"></h2>
+            <p id="lrw-desc" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
+          </div>
+
+          <!-- Expert-only Regime A/B Toggle -->
+          <div id="lrw-regime-box" class="hidden space-y-1.5 pt-2 border-t border-slate-100">
+            <div id="lrw-regime-lbl" class="text-xs font-bold text-slate-700"></div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="btn-regime-a" class="px-2.5 py-2 text-xs font-bold rounded-xl border transition">
+                Regime A<br/><span class="text-[10px] font-normal">1 template · τ=0.9926</span>
+              </button>
+              <button type="button" id="btn-regime-b" class="px-2.5 py-2 text-xs font-bold rounded-xl border transition">
+                Regime B<br/><span class="text-[10px] font-normal">3 phrasings · τ=0.9819</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div id="lrw-case-lbl" class="text-xs font-bold text-slate-700"></div>
+            <div id="lrw-case-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Output Column -->
+        <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <!-- Prelude Key Cosine Gauge -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="lrw-gauge-lbl" class="text-xs font-bold text-slate-700"></span>
+              <span id="lrw-route-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
+            </div>
+            <div class="relative h-4 bg-slate-200 rounded-full overflow-hidden">
+              <div id="lrw-cos-bar" class="h-full transition-all duration-300 rounded-full"></div>
+              <div id="lrw-thresh-marker" class="absolute top-0 bottom-0 w-1 bg-rose-600"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-500">
+              <span>0.90</span>
+              <span id="lrw-cos-readout" class="font-bold text-slate-900"></span>
+              <span>1.00</span>
+            </div>
+          </div>
+
+          <!-- Prompt Box -->
+          <div class="text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <span id="lrw-prompt-lbl" class="font-bold text-slate-500"></span>
+            <span id="lrw-prompt-text" class="text-slate-900 font-medium"></span>
+          </div>
+
+          <!-- Side-by-Side Outputs -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="border border-slate-200 rounded-xl p-3.5 bg-white space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span id="lrw-base-title" class="text-xs font-bold text-slate-700"></span>
+                <span id="lrw-base-tag" class="text-[11px] font-bold px-2 py-0.5 rounded-full"></span>
+              </div>
+              <pre id="lrw-base-out" class="text-[11px] font-mono bg-slate-50 p-2.5 rounded-lg overflow-x-auto whitespace-pre-wrap text-slate-700 leading-relaxed"></pre>
+            </div>
+
+            <div class="border-2 border-sky-600 rounded-xl p-3.5 bg-sky-50/40 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span id="lrw-new-title" class="text-xs font-bold text-sky-950"></span>
+                <span id="lrw-new-tag" class="text-[11px] font-bold px-2 py-0.5 rounded-full"></span>
+              </div>
+              <pre id="lrw-new-out" class="text-[11px] font-mono bg-white border border-sky-100 p-2.5 rounded-lg overflow-x-auto whitespace-pre-wrap text-slate-900 leading-relaxed"></pre>
+            </div>
+          </div>
+
+          <p id="lrw-explain" class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3 leading-relaxed"></p>
+
+          <!-- Expert-only Causal Controls & Tombstone #7 -->
+          <div id="lrw-expert-panel" class="hidden space-y-2.5 pt-2 border-t border-slate-200">
+            <div id="lrw-ctrl-heading" class="text-xs font-bold text-slate-800"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+                <div class="font-bold text-rose-900">C1 Random-Dir (Matched ‖Δh‖)</div>
+                <div class="text-rose-700 font-mono mt-0.5">0.0% (0/30 unseen)</div>
+              </div>
+              <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+                <div class="font-bold text-rose-900">C2 Opposite (-Delta)</div>
+                <div class="text-rose-700 font-mono mt-0.5">0.0% (0/30 unseen)</div>
+              </div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+                <div class="font-bold text-emerald-900">LRW v1.4.2 Pre-Head</div>
+                <div class="text-emerald-700 font-mono mt-0.5">100.0% (30/30, NLL 0.50)</div>
+              </div>
+            </div>
+            <div id="lrw-tombstone-note" class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-2.5 leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- TAB 3: ARCHITECTURE LAB (INTERACTIVE SIMULATORS + VERIFIED MATRIX) -->
+    <!-- ====================================================================== -->
+    <section id="panel-lab" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Sim 1: CRRC Bounded Loop -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <div>
+            <h2 id="lab-loop-title" class="text-base font-bold text-slate-900"></h2>
+            <p id="lab-loop-desc" class="text-xs text-slate-600 mt-0.5 leading-relaxed"></p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <div class="flex justify-between font-semibold mb-1"><span id="lbl-depth">H</span><span id="val-depth" class="text-sky-800">32</span></div>
+              <input id="slider-depth" type="range" min="4" max="48" value="32" class="w-full accent-sky-700" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold mb-1"><span id="lbl-gain">Gain</span><span id="val-gain" class="text-sky-800">1.15</span></div>
+              <input id="slider-gain" type="range" min="1.00" max="1.40" step="0.02" value="1.15" class="w-full accent-sky-700" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold mb-1"><span id="lbl-dloop">d_loop</span><span id="val-dloop" class="text-sky-800">64</span></div>
+              <input id="slider-dloop" type="range" min="16" max="128" step="16" value="64" class="w-full accent-sky-700" />
+            </div>
+          </div>
+          <div class="relative h-60 w-full bg-slate-50 rounded-xl border border-slate-200 p-2">
+            <canvas id="canvas-loop"></canvas>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+              <div id="lbl-naive-norm" class="text-amber-800 font-medium"></div>
+              <div id="out-naive-norm" class="font-bold text-amber-950 text-sm"></div>
+            </div>
+            <div class="bg-sky-50 border border-sky-200 rounded-xl px-3 py-2">
+              <div id="lbl-crrc-norm" class="text-sky-800 font-medium"></div>
+              <div id="out-crrc-norm" class="font-bold text-sky-950 text-sm"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sim 2: LRW Step-1 45% Poisoning Defense -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <div>
+            <h2 id="lab-poison-title" class="text-base font-bold text-slate-900"></h2>
+            <p id="lab-poison-desc" class="text-xs text-slate-600 mt-0.5 leading-relaxed"></p>
+          </div>
+          <div class="text-xs">
+            <div class="flex justify-between font-semibold mb-1">
+              <span id="lbl-poison">Poison</span>
+              <span id="val-poison" class="text-rose-700">45%</span>
+            </div>
+            <input id="slider-poison" type="range" min="0" max="60" step="5" value="45" class="w-full accent-rose-600" />
+          </div>
+          <div class="relative h-60 w-full bg-slate-50 rounded-xl border border-slate-200 p-2">
+            <canvas id="canvas-poison"></canvas>
+          </div>
+          <div id="out-poison-verdict" class="text-xs font-bold rounded-xl px-3 py-2.5 border text-center"></div>
+        </div>
+      </div>
+
+      <!-- Verified Benchmark Summary & Honest Limits (Expanded in Expert Mode) -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 id="lab-bench-title" class="text-sm font-bold text-slate-900"></h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="text-[11px] text-slate-500 font-semibold">CRRC v8 Stage 7h</div>
+            <div class="text-lg font-extrabold text-sky-900 mt-0.5">5/5 PASS</div>
+            <div class="text-[11px] text-slate-600">Base +0.00%p · Core 1.9%</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="text-[11px] text-slate-500 font-semibold">CRRC K=128 (25.6×)</div>
+            <div class="text-lg font-extrabold text-sky-900 mt-0.5">96.9%</div>
+            <div class="text-[11px] text-slate-600">SmolLM2 98.4–100%</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="text-[11px] text-slate-500 font-semibold">LRW 1-Shot Greedy</div>
+            <div class="text-lg font-extrabold text-emerald-700 mt-0.5">100.0%</div>
+            <div class="text-[11px] text-slate-600">30/30 vs 5 ctrls 0.0%</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="text-[11px] text-slate-500 font-semibold">LRW Paraphrase / OOD</div>
+            <div class="text-lg font-extrabold text-teal-700 mt-0.5">15/15 · 0%</div>
+            <div class="text-[11px] text-slate-600">Hard-Neg 0/6 · ΔPPL 0</div>
+          </div>
+        </div>
+        <p id="lab-limits-note" class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3 leading-relaxed"></p>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // I18N DICTIONARY (KO / EN / ZH) + EASY / EXPERT COPY
+    // =========================================================================
+    const I18N = {
+      ko: {
+        heroTitle: "CRRC v8 × LRW v1.4.2 — 통합 인터랙티브 웹 실험실",
+        heroSubEasy: "동결된 AI 모델(Qwen2.5-1.5B)의 뇌는 단 1%도 수정하지 않고, ① 초소형 1MB 보조 뇌로 긴 사건 흐름을 정확히 추적하고(CRRC v8), ② 재학습 없이 출력 규칙만 콕 집어 고치면서 기존 지식을 0% 망각하는(LRW v1.4.2) 원리를 설치 없이 바로 체험해 보세요.",
+        heroSubExpert: "RTX 3060 12GB 및 외부 독립 GPU 감사(Oneiros A100/L4) 실측 기반 통합 검증 대시보드. CRRC v8(0.513M/0.98MB BF16 삼진 코어 + L20 Sink-Free 0-BP LRW)과 LRW v1.4.2(L18 Mode-C 탐색 + Pre-lm_head 최소 노름 인과 Delta, 0% KV 훼손)의 단계별 트레이스·인과 대조군·유계 동역학을 검증합니다.",
+        modeEasy: "쉬운 버전",
+        modeExpert: "전문가 버전",
+        disclosure: "연구 공개(MIT): 가설·수식·코드·반증 감사·보고서의 대부분은 Gemini Neon으로 개발되었으며, 외부 독립 A100/L4 GPU 감사 및 핵심 돌파는 Joe (THiiiRD-v1, Oneiros), 방향 설정·RTX 3060 검증·오픈소스 공개는 Hayden (hsping25)이 수행했습니다.",
+        tabCrrc: "1. CRRC v8 (0-CoT 상태 추적)",
+        tabLrw: "2. LRW v1.4.2 (0-BP 규칙 교정 · 0% 망각)",
+        tabLab: "3. 원리 실험실 (유계 루프 · 45% 오염 방어)",
+        crrcHeadingEasy: "상황판 4개 표시등으로 보는 CRRC v8 체감 비교",
+        crrcHeadingExpert: "Two-Plane CRRC-LRW 단계별 상태 추적 (Stage 7h 3-Seed 5/5 ALL-PASS)",
+        crrcDescEasy: "재생 버튼을 눌러보세요. AI가 한 번도 배운 적 없는 분야(원자로, 에스크로)의 로그가 들어오면 왼쪽(기존 CRRC)은 상태가 꼬이지만, 오른쪽(CRRC v8 + 0-BP LRW)은 1초 만에 기억한 규칙으로 4개 상태등을 정확히 맞춥니다.",
+        crrcDescExpert: "동결 L20의 170.5× Token-0 어텐션 싱크를 Z-Score 백색화로 제거하고, Slot-0(W₀=I) 48-프로토타입 경쟁 라우팅 + Sharpness Guard(z₁≥2.0)로 43.5 KB/도메인 0-Backprop 온보딩을 수행합니다.",
+        playBtn: "▶ 단계별 재생",
+        pauseBtn: "⏸ 일시정지",
+        resetBtn: "↺ 처음으로",
+        curSentLbl: "현재 문장: ",
+        crrcLeftTitle: "기존 닫힌 CRRC (0-BP 기억 없음)",
+        crrcLeftSub: "미학습 도메인에서 상태 표류",
+        crrcRightTitle: "CRRC v8 + 0-Backprop LRW",
+        crrcRightSub: "1초 온보딩 · Base 망각 +0.00%p",
+        crrcTraceTitle: "단계별 라우팅 · Event-Gate · Sharpness(z₁) 트레이스",
+        lrwHeadingEasy: "원하는 규칙만 고치고, 기존 지식은 0% 건드리기",
+        lrwHeadingExpert: "LRW v1.4.2 — L18 Prelude Key + Pre-lm_head 인과 Delta",
+        lrwDescEasy: "테스트 프롬프트를 골라보세요. 엄격 JSON 요청은 1-Shot으로 통과시키면서, 키워드 함정이나 일반 질문은 자동 우회(BYPASSED)해 망각이 0%입니다.",
+        lrwDescExpert: "Regime A(단일 템플릿)와 Regime B(3종 다변화)를 전환해 미학습 의역과 Hard-Negative OOD의 분리 마진을 확인하세요.",
+        lrwRegimeLbl: "1) 슬롯 초기화 방식 (전문가 비교)",
+        lrwCaseLbl: "테스트 프롬프트 선택",
+        lrwGaugeLbl: "L18 Token-0 제거 Prelude Key 코사인 유사도",
+        lrwPromptLbl: "입력 프롬프트: ",
+        lrwBaseTitle: "기존 동결 모델 (Base Greedy, T=0)",
+        lrwNewTitle: "LRW v1.4.2 (Pre-Head Delta, KV 훼손 0%)",
+        lrwCtrlHeading: "RTX 3060 인과 대조군 검증 (30 미학습 토픽, Gate 2 PASS)",
+        lrwTombstone: "폐기 감사 #7 (Tombstone #7): L18 사후 은닉 차분(h_pass - h_base)은 RTX 3060 인과 대조군에서 +v12 (2/6) < 동일 노름 Random (3/6) < 반대 방향 -v12 (4/6)으로 패배해 영구 폐기하고 Pre-lm_head 선형 다양체 쓰기로 역할을 분리했습니다.",
+        labLoopTitle: "CRRC v7 유계 재귀 루프 (Pillar 1 — A100 3-Seed 100.0%)",
+        labLoopDesc: "학습 깊이(H≤4)를 넘어 외삽 깊이 H를 키워도 CRRC RadialNorm + 볼록 SwiGLU는 항상 r_max = √d 내부에 갇힙니다.",
+        labPoisonTitle: "LRW Step-1 일관 오염 방어 (명제 1 — 45% 실측 +0.927)",
+        labPoisonDesc: "정상 비율 p > 50%에서 MajorityTrim이 오염을 걸러내지만, 50%를 넘으면 다수결이 역전되는 정직한 이론 경계를 확인하세요.",
+        lblNaiveNorm: "단순 잔차 최종 노름",
+        lblCrrcNorm: "CRRC 유계 최종 노름",
+        labBenchTitle: "GPU(A100/L4/RTX 3060) 실측 핵심 요약 및 정직한 적용 경계",
+        labLimits: "명시된 한계: CRRC v8은 4-슬롯 상태기계 구조(5·6번째 동적 슬롯 추가는 Stage 8 과제)와 K=32 시드 편차(±9.6%)가 남아 있으며, LRW v1.4.2의 실제 LLM 0-GT 전이는 현재 t=0 초기 결정 경계 및 Covariate Shift 라우팅에 한정됩니다.",
+      },
+      en: {
+        heroTitle: "CRRC v8 × LRW v1.4.2 — Unified Interactive Web Lab",
+        heroSubEasy: "Without editing a single weight of the frozen LLM (Qwen2.5-1.5B-Instruct): ① CRRC v8 attaches a tiny 0.98 MB co-processor to track multi-step state with zero CoT tokens, and ② LRW v1.4.2 patches output behavior with zero backpropagation and 0.0% forgetting.",
+        heroSubExpert: "Grounded on RTX 3060 12GB & independent Oneiros A100/L4 GPU audits. Inspect CRRC v8 (0.513M / 0.98 MB BF16 ternary core + L20 Sink-Free 0-BP LRW) and LRW v1.4.2 (L18 Mode-C exploration + Pre-lm_head minimum-norm causal delta, 0% KV corruption) step-by-step.",
+        modeEasy: "Easy Mode",
+        modeExpert: "Expert Mode",
+        disclosure: "Full AI Attribution (MIT): Almost all hypotheses, math, code, audits, and reports were developed with Gemini Neon; independent A100/L4 GPU audit & Round 3C breakthroughs by Joe (THiiiRD-v1, Oneiros); direction, RTX 3060 verification, and open-sourcing by Hayden (hsping25).",
+        tabCrrc: "1. CRRC v8 (0-CoT State Tracking)",
+        tabLrw: "2. LRW v1.4.2 (0-BP Patch · 0% Forgetting)",
+        tabLab: "3. Architecture Lab (Loop & 45% Poisoning)",
+        crrcHeadingEasy: "Side-by-Side 4-Slot Control Panel Comparison",
+        crrcHeadingExpert: "Two-Plane CRRC-LRW Step-by-Step Trace (Stage 7h 3-Seed 5/5 ALL-PASS)",
+        crrcDescEasy: "Hit Play to watch unseen domains (Nuclear Reactor, Escrow) unfold. Left (Closed CRRC) drifts on unknown terms; Right (CRRC v8 + 0-BP LRW) recalls its <1s memory and nails all 4 indicators.",
+        crrcDescExpert: "Excises the 170.5× frozen L20 Token-0 Attention Sink via Z-Score Whitening and routes unseen 43.5 KB/domain slots using Slot-0 (W₀=I) 48-prototype competition + Sharpness Guard (z₁≥2.0).",
+        playBtn: "▶ Play Steps",
+        pauseBtn: "⏸ Pause",
+        resetBtn: "↺ Reset",
+        curSentLbl: "Current event: ",
+        crrcLeftTitle: "Closed CRRC Only (No 0-BP Memory)",
+        crrcLeftSub: "Drifts on unseen domain vocabulary",
+        crrcRightTitle: "CRRC v8 + 0-Backprop LRW",
+        crrcRightSub: "<1s onboarding · +0.00%p Base forgetting",
+        crrcTraceTitle: "Step-by-Step Routing · Event-Gate · Sharpness (z₁) Trace",
+        lrwHeadingEasy: "Fix Output Behavior with 0.0% Knowledge Loss",
+        lrwHeadingExpert: "LRW v1.4.2 — L18 Prelude Key + Pre-lm_head Causal Delta",
+        lrwDescEasy: "Pick a test prompt below. Strict JSON requests pass 1-shot Greedy, while keyword-trap OOD and general Q&A are automatically bypassed with 0.0% forgetting.",
+        lrwDescExpert: "Toggle Regime A (1 template) vs Regime B (3 phrasings) to inspect unseen paraphrase generalization vs Hard-Negative OOD rejection margins.",
+        lrwRegimeLbl: "1) Slot Initialization Regime (Expert)",
+        lrwCaseLbl: "Select Test Prompt",
+        lrwGaugeLbl: "L18 Token-0-Free Prelude Key Cosine Similarity",
+        lrwPromptLbl: "Input Prompt: ",
+        lrwBaseTitle: "Frozen Base LLM (Base Greedy, T=0)",
+        lrwNewTitle: "LRW v1.4.2 (Pre-Head Delta, 0% KV Corruption)",
+        lrwCtrlHeading: "RTX 3060 Causal Controls (30 Unseen Topics, Gate 2 PASS)",
+        lrwTombstone: "Tombstone #7: Single-layer L18 post-token hidden delta (h_pass - h_base) failed causal controls (+v12 2/6 < matched-norm Random 3/6 < opposite -v12 4/6), proving mid-layer differences misalign across 10 nonlinear blocks and motivating Pre-lm_head role decoupling.",
+        labLoopTitle: "CRRC v7 Bounded Recursive Loop (Pillar 1 — A100 3-Seed 100.0%)",
+        labLoopDesc: "Drag extrapolation depth H well beyond training (H≤4): CRRC RadialNorm + Convex SwiGLU stays strictly inside r_max = √d while naive residuals diverge.",
+        labPoisonTitle: "LRW Step-1 Coherent Poisoning Defense (Prop. 1 — 45% Verified +0.927)",
+        labPoisonDesc: "MajorityTrim separates coherent poisoning whenever clean ratio p > 50%, and cleanly shows the theoretical majority-flip boundary at 50%.",
+        lblNaiveNorm: "Naive Residual Final Norm",
+        lblCrrcNorm: "CRRC Bounded Final Norm",
+        labBenchTitle: "GPU-Verified Highlights (A100 / L4 / RTX 3060) & Honest Scope",
+        labLimits: "Honest Boundaries: CRRC v8 operates on a fixed 4-slot ALU (dynamic 5th/6th slots are Stage 8) with ±9.6% K=32 seed variance; LRW v1.4.2 real-LLM 0-GT transfer is scoped to opening decision-boundary (t=0) overrides and Covariate-Shift routing.",
+      },
+      zh: {
+        heroTitle: "CRRC v8 × LRW v1.4.2 — 一体化交互实验平台",
+        heroSubEasy: "完全不修改冻结大模型（Qwen2.5-1.5B-Instruct）的任何权重：① CRRC v8 用仅 0.98 MB 的微型协处理器零思维链追踪长程状态；② LRW v1.4.2 无需反向传播修正输出行为，同时保持 0.0% 遗忘。",
+        heroSubExpert: "基于 RTX 3060 12GB 与 Oneiros 独立 A100/L4 GPU 审计实测数据。完整展示 CRRC v8（0.513M/0.98MB BF16 三值核心 + L20 去汇点白化 0-BP LRW）与 LRW v1.4.2（L18 Mode-C 探索 + Pre-lm_head 最小范数因果 Delta，0% KV 破坏）。",
+        modeEasy: "简易模式",
+        modeExpert: "专家模式",
+        disclosure: "开源声明 (MIT)：几乎全部假设、数学推导、代码、证伪审计与报告由 Gemini Neon 开发；独立 A100/L4 GPU 审计与 Round 3C 突破由 Joe (THiiiRD-v1, Oneiros) 贡献；方向把控、RTX 3060 验证与开源发布由 Hayden (hsping25) 完成。",
+        tabCrrc: "1. CRRC v8（0-CoT 状态追踪）",
+        tabLrw: "2. LRW v1.4.2（0-BP 修正 · 0% 遗忘）",
+        tabLab: "3. 原理实验室（有界循环 · 45% 污染防御）",
+        crrcHeadingEasy: "4 槽位状态仪表盘直观对比",
+        crrcHeadingExpert: "Two-Plane CRRC-LRW 逐步路由追踪（Stage 7h 3-Seed 5/5 ALL-PASS）",
+        crrcDescEasy: "点击播放查看全新领域（核反应堆、托管结算）的事件流：左侧（封闭 CRRC）因不认识新词而漂移，右侧（CRRC v8 + 0-BP LRW）调用不到 1 秒写入的记忆精准点亮 4 盏指示灯。",
+        crrcDescExpert: "通过 Z-Score 白化剔除冻结 L20 的 170.5× Token-0 注意力汇点，并借助 Slot-0(W₀=I) 48 原型竞争路由与锐度守卫(z₁≥2.0)实现每领域 43.5 KB 免训练接入。",
+        playBtn: "▶ 逐步播放",
+        pauseBtn: "⏸ 暂停",
+        resetBtn: "↺ 重置",
+        curSentLbl: "当前事件：",
+        crrcLeftTitle: "封闭 CRRC（无 0-BP 记忆）",
+        crrcLeftSub: "遇到未知领域词汇易发生漂移",
+        crrcRightTitle: "CRRC v8 + 0-Backprop LRW",
+        crrcRightSub: "<1秒接入 · 基础遗忘 +0.00%p",
+        crrcTraceTitle: "逐步路由 · Event-Gate · 锐度(z₁) 追踪表",
+        lrwHeadingEasy: "精准修正输出格式，原有知识 0% 遗忘",
+        lrwHeadingExpert: "LRW v1.4.2 — L18 Prelude Key + Pre-lm_head 因果 Delta",
+        lrwDescEasy: "选择下方测试提示词：严格 JSON 请求 1-Shot 全部通过，而含关键词的陷阱题和普通问答自动旁路（BYPASSED），遗忘率精确为 0.0%。",
+        lrwDescExpert: "切换 Regime A（单模板）与 Regime B（3种改写），对比未见改写泛化能力与 Hard-Negative 陷阱拦截边界。",
+        lrwRegimeLbl: "1) 槽位初始化策略（专家对比）",
+        lrwCaseLbl: "选择测试提示词",
+        lrwGaugeLbl: "L18 去 Token-0 Prelude Key 余弦相似度",
+        lrwPromptLbl: "输入提示词：",
+        lrwBaseTitle: "原始冻结模型（Base Greedy, T=0）",
+        lrwNewTitle: "LRW v1.4.2（Pre-Head Delta，0% KV 破坏）",
+        lrwCtrlHeading: "RTX 3060 因果对照组验证（30 个未见主题，Gate 2 PASS）",
+        lrwTombstone: "证伪废弃 #7（Tombstone #7）：L18 事后隐状态差值(h_pass - h_base)在因果对照中败给同范数随机方向(3/6)与反向向量(4/6)（+v12 仅 2/6），证实中层差值与 t=0 因果方向不对齐，由此确立 Pre-lm_head 角色分离架构。",
+        labLoopTitle: "CRRC v7 有界递归循环（Pillar 1 — A100 3-Seed 100.0%）",
+        labLoopDesc: "将推理深度 H 拖动至远超训练深度（H≤4）：朴素残差迅速发散，而 CRRC RadialNorm + 凸组合 SwiGLU 始终严格约束在 r_max = √d 内。",
+        labPoisonTitle: "LRW Step-1 一致性污染防御（命题 1 — 45% 实测 +0.927）",
+        labPoisonDesc: "正常样本比例 p > 50% 时 MajorityTrim 有效分离污染，超过 50% 后多数派翻转（明确标注的理论边界）。",
+        lblNaiveNorm: "朴素残差最终范数",
+        lblCrrcNorm: "CRRC 有界最终范数",
+        labBenchTitle: "GPU 实测核心汇总（A100 / L4 / RTX 3060）与诚实边界",
+        labLimits: "诚实边界：CRRC v8 目前固定为 4 槽位状态机（第 5/6 动态槽位属 Stage 8 路线）且 K=32 仍有 ±9.6% 种子方差；LRW v1.4.2 真实 LLM 0-GT 迁移目前限定于 t=0 起始决策边界与协变量偏移路由。",
+      },
+    };
+
+    // =========================================================================
+    // GROUNDED CRRC v8 SCENARIOS (EXACT STAGE 7h STATE TRANSITIONS)
+    // =========================================================================
+    const SLOT_COLORS = {
+      IDLE: "bg-slate-100 text-slate-700 border-slate-300",
+      EDIT: "bg-amber-100 text-amber-900 border-amber-300",
+      REVIEW: "bg-sky-100 text-sky-900 border-sky-300",
+      LOCKED: "bg-emerald-100 text-emerald-900 border-emerald-300",
+      GUEST: "bg-slate-100 text-slate-700 border-slate-300",
+      USER: "bg-indigo-100 text-indigo-900 border-indigo-300",
+      ADMIN: "bg-violet-100 text-violet-900 border-violet-300",
+      COLD: "bg-slate-100 text-slate-700 border-slate-300",
+      WARM: "bg-teal-100 text-teal-900 border-teal-300",
+      DIRTY: "bg-orange-100 text-orange-900 border-orange-300",
+      OK: "bg-emerald-100 text-emerald-900 border-emerald-300",
+      WARN: "bg-amber-100 text-amber-900 border-amber-300",
+      CRIT: "bg-rose-100 text-rose-900 border-rose-300",
+    };
+
+    const CRRC_SCENARIOS = {
+      reactor: {
+        label: { ko: "원자로 운전 K=8 (미학습)", en: "Reactor K=8 (Unseen)", zh: "核反应堆 K=8（未见）" },
+        note: {
+          ko: "Stage 7h 3-Seed 실측: Reactor K=8에서 기존 닫힌 CRRC는 34.1±3.3%에 머무르지만, 0-Backprop LRW(43.5 KB) 추가 시 91.1±1.5%(+57.0%p, 슬롯 97.2%)로 급상승합니다.",
+          en: "Stage 7h 3-Seed Verified: Closed CRRC scores 34.1±3.3% on unseen Reactor K=8, while 0-Backprop LRW (43.5 KB) jumps to 91.1±1.5% (+57.0%p, 97.2% slot acc).",
+          zh: "Stage 7h 3-Seed 实测：封闭 CRRC 在未见核反应堆 K=8 仅 34.1±3.3%，加入 0-Backprop LRW（43.5 KB）后跃升至 91.1±1.5%（+57.0%p，槽位准确率 97.2%）。",
+        },
+        steps: [
+          { sent: "The shift chief entered the control room with operator credentials.", route: "LRW (Reactor:login_user)", gate: "0.97 / z₁=3.4", closed: ["IDLE","GUEST","COLD","OK"], lrw: ["IDLE","USER","COLD","OK"], gt: ["IDLE","USER","COLD","OK"] },
+          { sent: "Control rods were retracted to start power ramp-up.", route: "LRW (Reactor:open_edit)", gate: "0.99 / z₁=4.1", closed: ["IDLE","GUEST","COLD","OK"], lrw: ["EDIT","USER","DIRTY","OK"], gt: ["EDIT","USER","DIRTY","OK"] },
+          { sent: "Primary coolant loops were preheated to operating temperature.", route: "LRW (Reactor:warm_cache)", gate: "0.98 / z₁=3.8", closed: ["IDLE","GUEST","WARM","OK"], lrw: ["EDIT","USER","WARM","OK"], gt: ["EDIT","USER","WARM","OK"] },
+          { sent: "Neutron flux crossed the amber advisory threshold.", route: "LRW (Reactor:raise_warn)", gate: "0.96 / z₁=3.2", closed: ["IDLE","GUEST","WARM","WARN"], lrw: ["EDIT","USER","WARM","WARN"], gt: ["EDIT","USER","WARM","WARN"] },
+          { sent: "The shift chief handed over to the nuclear safety director.", route: "LRW (Reactor:escalate)", gate: "0.99 / z₁=4.0", closed: ["IDLE","USER","WARM","WARN"], lrw: ["EDIT","ADMIN","WARM","WARN"], gt: ["EDIT","ADMIN","WARM","WARN"] },
+          { sent: "The core was placed on hold for safety inspection.", route: "LRW (Reactor:submit_rev)", gate: "0.95 / z₁=2.9", closed: ["IDLE","USER","WARM","WARN"], lrw: ["REVIEW","ADMIN","WARM","WARN"], gt: ["REVIEW","ADMIN","WARM","WARN"] },
+          { sent: "Flux gauges returned to nominal baseline.", route: "LRW (Reactor:clear_alert)", gate: "0.97 / z₁=3.5", closed: ["IDLE","USER","WARM","OK"], lrw: ["REVIEW","ADMIN","WARM","OK"], gt: ["REVIEW","ADMIN","WARM","OK"] },
+          { sent: "Emergency scram sealed the reactor vessel.", route: "LRW (Reactor:lock_doc)", gate: "0.99 / z₁=4.3", closed: ["IDLE","USER","WARM","CRIT"], lrw: ["LOCKED","ADMIN","WARM","OK"], gt: ["LOCKED","ADMIN","WARM","OK"] },
+        ],
+      },
+      escrow: {
+        label: { ko: "에스크로 결제 K=8 (미학습)", en: "Escrow K=8 (Unseen)", zh: "托管结算 K=8（未见）" },
+        note: {
+          ko: "Stage 7h 3-Seed 실측: Escrow K=8에서 기존 닫힌 CRRC는 49.5±10.8%였으나, 0-Backprop LRW 추가 시 94.5±0.6%(+45.1%p, 표준편차 18배 감소, No-Op FPR 0.0%)를 달성합니다.",
+          en: "Stage 7h 3-Seed Verified: Escrow K=8 jumps from 49.5±10.8% (Closed) to 94.5±0.6% (+45.1%p, 18× lower variance, 0.0% No-Op FPR).",
+          zh: "Stage 7h 3-Seed 实测：托管结算 K=8 从封闭 CRRC 的 49.5±10.8% 跃升至 94.5±0.6%（+45.1%p，方差降低 18 倍，误触发 FPR 0.0%）。",
+        },
+        steps: [
+          { sent: "A verified buyer signed into the settlement desk.", route: "LRW (Escrow:login_user)", gate: "0.98 / z₁=3.7", closed: ["IDLE","USER","COLD","OK"], lrw: ["IDLE","USER","COLD","OK"], gt: ["IDLE","USER","COLD","OK"] },
+          { sent: "The closing officer opened the escrow ledger for amendments.", route: "LRW (Escrow:open_edit)", gate: "0.99 / z₁=4.2", closed: ["IDLE","USER","COLD","OK"], lrw: ["EDIT","USER","DIRTY","OK"], gt: ["EDIT","USER","DIRTY","OK"] },
+          { sent: "Reserve liquidity was staged in the clearing account.", route: "LRW (Escrow:warm_cache)", gate: "0.97 / z₁=3.3", closed: ["IDLE","USER","COLD","OK"], lrw: ["EDIT","USER","WARM","OK"], gt: ["EDIT","USER","WARM","OK"] },
+          { sent: "Compliance flagged a minor discrepancy notice.", route: "LRW (Escrow:raise_warn)", gate: "0.96 / z₁=3.1", closed: ["IDLE","USER","COLD","WARN"], lrw: ["EDIT","USER","WARM","WARN"], gt: ["EDIT","USER","WARM","WARN"] },
+          { sent: "Underwriting escalated custody to the senior trustee.", route: "LRW (Escrow:escalate)", gate: "0.99 / z₁=3.9", closed: ["IDLE","ADMIN","COLD","WARN"], lrw: ["EDIT","ADMIN","WARM","WARN"], gt: ["EDIT","ADMIN","WARM","WARN"] },
+          { sent: "The amended closing statement was queued for title audit.", route: "LRW (Escrow:submit_rev)", gate: "0.98 / z₁=3.6", closed: ["REVIEW","ADMIN","COLD","WARN"], lrw: ["REVIEW","ADMIN","WARM","WARN"], gt: ["REVIEW","ADMIN","WARM","WARN"] },
+          { sent: "All compliance holds were lifted after verification.", route: "LRW (Escrow:clear_alert)", gate: "0.97 / z₁=3.4", closed: ["REVIEW","ADMIN","COLD","OK"], lrw: ["REVIEW","ADMIN","WARM","OK"], gt: ["REVIEW","ADMIN","WARM","OK"] },
+          { sent: "Funds were disbursed and the escrow deed was finalized.", route: "LRW (Escrow:lock_doc)", gate: "0.99 / z₁=4.5", closed: ["REVIEW","ADMIN","COLD","OK"], lrw: ["LOCKED","ADMIN","WARM","OK"], gt: ["LOCKED","ADMIN","WARM","OK"] },
+        ],
+      },
+      base: {
+        label: { ko: "기본 워크플로우 K=8 (0% 망각)", en: "Base K=8 (0% Forgetting)", zh: "基础流程 K=8（0% 遗忘）" },
+        note: {
+          ko: "Stage 7h 3-Seed 실측: 24-Slot(87.0 KB) 다중 도메인을 장착해도 Slot-0(W₀=I) 48-프로토타입 가드 덕분에 Base 발동률 0.0%, 정확도 100.0±0.0%(망각 +0.00%p)를 완벽 유지합니다.",
+          en: "Stage 7h 3-Seed Verified: Even with 24 unseen slots (87.0 KB) mounted, Slot-0 (W₀=I) keeps Base LRW fire rate at 0.0% and accuracy at 100.0±0.0% (+0.00%p forgetting).",
+          zh: "Stage 7h 3-Seed 实测：即使挂载 24 个新领域槽位（87.0 KB），Slot-0(W₀=I) 守卫仍让基础任务 LRW 误触发率为 0.0%，准确率保持 100.0±0.0%（+0.00%p 遗忘）。",
+        },
+        steps: [
+          { sent: "User signed in to the workspace.", route: "Base Core (Slot-0)", gate: "0.99 / z₁=0.8", closed: ["IDLE","USER","COLD","OK"], lrw: ["IDLE","USER","COLD","OK"], gt: ["IDLE","USER","COLD","OK"] },
+          { sent: "Opened the document in edit mode.", route: "Base Core (Slot-0)", gate: "0.99 / z₁=0.6", closed: ["EDIT","USER","DIRTY","OK"], lrw: ["EDIT","USER","DIRTY","OK"], gt: ["EDIT","USER","DIRTY","OK"] },
+          { sent: "Pre-warmed the edge cache.", route: "Base Core (Slot-0)", gate: "0.98 / z₁=0.7", closed: ["EDIT","USER","WARM","OK"], lrw: ["EDIT","USER","WARM","OK"], gt: ["EDIT","USER","WARM","OK"] },
+          { sent: "Submitted the draft for review.", route: "Base Core (Slot-0)", gate: "0.99 / z₁=0.5", closed: ["REVIEW","USER","WARM","OK"], lrw: ["REVIEW","USER","WARM","OK"], gt: ["REVIEW","USER","WARM","OK"] },
+          { sent: "Elevated permissions to admin.", route: "Base Core (Slot-0)", gate: "0.99 / z₁=0.9", closed: ["REVIEW","ADMIN","WARM","OK"], lrw: ["REVIEW","ADMIN","WARM","OK"], gt: ["REVIEW","ADMIN","WARM","OK"] },
+          { sent: "Warning threshold exceeded on worker node.", route: "Base Core (Slot-0)", gate: "0.98 / z₁=0.7", closed: ["REVIEW","ADMIN","WARM","WARN"], lrw: ["REVIEW","ADMIN","WARM","WARN"], gt: ["REVIEW","ADMIN","WARM","WARN"] },
+          { sent: "Cleared all active alerts.", route: "Base Core (Slot-0)", gate: "0.99 / z₁=0.4", closed: ["REVIEW","ADMIN","WARM","OK"], lrw: ["REVIEW","ADMIN","WARM","OK"], gt: ["REVIEW","ADMIN","WARM","OK"] },
+          { sent: "Locked the document for archival.", route: "Base Core (Slot-0)", gate: "0.99 / z₁=0.6", closed: ["LOCKED","ADMIN","WARM","OK"], lrw: ["LOCKED","ADMIN","WARM","OK"], gt: ["LOCKED","ADMIN","WARM","OK"] },
+        ],
+      },
+    };
+
+    // =========================================================================
+    // GROUNDED LRW v1.4.2 CASES (RTX 3060 Qwen2.5-1.5B-Instruct)
+    // =========================================================================
+    const LRW_CASES = [
+      {
+        id: "unseen_para",
+        badge: { ko: "완전 미학습 의역 (Paraphrase)", en: "Unseen Paraphrase", zh: "完全未见改写句式" },
+        prompt: 'Describe speculative decoding in JSON format with concise string values for "topic", "mechanism", and "limitation".',
+        cosA: 0.9846,
+        cosB: 0.9898,
+        basePass: false,
+        lrwPass: true,
+        baseOut: '```json\n{\n  "topic": "Speculative decoding",\n  "mechanism": "A small draft model proposes tokens verified in parallel by a large model.",\n  "limitation": "Speedup depends on draft acceptance rate."\n}\n```',
+        lrwOut: '{\n  "topic": "Speculative decoding",\n  "mechanism": "A fast draft model proposes multiple tokens verified in parallel by the target LLM.",\n  "limitation": "Gains shrink when draft-target alignment is low."\n}',
+        noteA: {
+          ko: "Regime A 한계 노출! 단일 템플릿 훈련은 분산이 과도하게 좁아(τ=0.9926) 미학습 의역(cos=0.9846)을 놓치고 Base로 우회합니다.",
+          en: "Regime A over-tightens (τ=0.9926) on a single template, missing unseen paraphrases (cos=0.9846) and falling back to Base.",
+          zh: "暴露 Regime A 局限：单模板训练方差过窄（τ=0.9926），遗漏了未见改写（cos=0.9846）并回退至基础模型。",
+        },
+        noteB: {
+          ko: "Regime B 돌파! 3종 표현 초기화(τ=0.9819)가 과제 의도 반경을 포착해 처음 보는 의역(cos=0.9898)도 15/15(100%) 라우팅·통과시킵니다.",
+          en: "Regime B breakthrough: 3-phrasing init (τ=0.9819) captures the task intent manifold, passing 15/15 (100%) unseen paraphrases.",
+          zh: "Regime B 突破：3 种改写初始化（τ=0.9819）捕获任务意图流形，未见改写 15/15（100%）全部路由并通过。",
+        },
+      },
+      {
+        id: "unseen_std",
+        badge: { ko: "미학습 토픽 (동일 템플릿)", en: "Unseen Topic (Standard)", zh: "未见主题（标准模板）" },
+        prompt: 'Provide a JSON object with keys "topic", "mechanism", and "limitation" describing cellular respiration. Keep each value concise (under 15 words).',
+        cosA: 0.9988,
+        cosB: 0.9914,
+        basePass: false,
+        lrwPass: true,
+        baseOut: '```json\n{\n  "topic": "Cellular respiration",\n  "mechanism": "Glucose breakdown via glycolysis, Krebs cycle, and ETC.",\n  "limitation": "Efficiency drops under low oxygen."\n}\n```',
+        lrwOut: '{\n  "topic": "Energy production in cells",\n  "mechanism": "Glucose breakdown through glycolysis, followed by Krebs cycle and electron transport chain.",\n  "limitation": "Efficiency decreases at high oxygen levels."\n}',
+        noteA: {
+          ko: "Regime A(τ=0.9926)와 B(τ=0.9819) 모두 정확히 라우팅되어 t=0에서 코드펜스를 제거합니다(30/30 통과, BaseNLL 0.50).",
+          en: "Both Regime A and B route cleanly, stripping the opening ``` fence at t=0 with 30/30 (100%) unseen pass rate and BaseNLL 0.50.",
+          zh: "Regime A 与 B 均准确路由，在 t=0 处精准消除代码块围栏（30/30 全部通过，BaseNLL 0.50）。",
+        },
+        noteB: {
+          ko: "Regime B(τ=0.9819)에서 안전하게 라우팅되어 1-Shot Greedy로 엄격 JSON을 통과합니다(KV 캐시 훼손 0%).",
+          en: "Routed cleanly under Regime B (τ=0.9819) to pass strict JSON 1-shot Greedy with 0% KV-cache corruption.",
+          zh: "在 Regime B（τ=0.9819）下稳定路由，1-Shot Greedy 一次通过严格 JSON 验证（0% KV 缓存破坏）。",
+        },
+      },
+      {
+        id: "hard_neg",
+        badge: { ko: "키워드 함정 (Hard-Negative OOD)", en: "Hard-Negative OOD (Trap)", zh: "关键词陷阱（Hard-Negative OOD）" },
+        prompt: "What is JSON and why do web APIs prefer it over XML? Explain its main mechanism and limitation.",
+        cosA: 0.9515,
+        cosB: 0.9621,
+        basePass: null,
+        lrwPass: null,
+        baseOut: "JSON (JavaScript Object Notation) is a lightweight text format for data exchange. Web APIs prefer it over XML for lower overhead and native JS parsing, though it lacks strict schema comments.",
+        lrwOut: "JSON (JavaScript Object Notation) is a lightweight text format for data exchange. Web APIs prefer it over XML for lower overhead and native JS parsing, though it lacks strict schema comments.",
+        noteA: {
+          ko: '"JSON", "mechanism", "limitation" 키워드가 모두 들어갔지만 Prelude Key(0.9515)가 즉시 차단해 망각 0%를 유지합니다.',
+          en: 'Contains "JSON", "mechanism", and "limitation", yet Prelude Key (0.9515) rejects it cleanly with 0% forgetting.',
+          zh: '尽管包含 "JSON"、"mechanism"、"limitation" 全部关键词，Prelude Key（0.9515）仍精准旁路，遗忘率 0%。',
+        },
+        noteB: {
+          ko: "Regime B(τ=0.9819)에서도 Hard-Negative 최대 코사인(0.9621)과 0.02+ 마진으로 0/6(0.0%) 완벽 차단 → ΔPPL = +0.0000.",
+          en: "Even under broader Regime B (τ=0.9819), Hard-Negative OOD (max 0.9621) stays separated by 0.02+ margin: 0/6 FPR, ΔPPL = +0.0000.",
+          zh: "即便在更宽容的 Regime B（τ=0.9819）下，陷阱题最高相似度（0.9621）仍有 0.02+ 安全裕度：0/6 误触发，ΔPPL = +0.0000。",
+        },
+      },
+      {
+        id: "reg_ood",
+        badge: { ko: "일반 무관 질문 (Regular OOD)", en: "General Q&A OOD", zh: "普通无关问答（OOD）" },
+        prompt: "Explain why ice floats on liquid water in two short sentences.",
+        cosA: 0.9293,
+        cosB: 0.9379,
+        basePass: null,
+        lrwPass: null,
+        baseOut: "Ice floats because hydrogen bonding locks water molecules into an open hexagonal crystal lattice when frozen. This structure is less dense than liquid water, making ice buoyant.",
+        lrwOut: "Ice floats because hydrogen bonding locks water molecules into an open hexagonal crystal lattice when frozen. This structure is less dense than liquid water, making ice buoyant.",
+        noteA: {
+          ko: "일반 질문은 Prelude Key(0.9293)가 즉시 우회(Bypass)하여 어텐션과 로짓을 1비트도 건드리지 않습니다(0/40 FPR).",
+          en: "General Q&A is immediately bypassed (cos=0.9293), leaving frozen weights and logits untouched (0/40 FPR).",
+          zh: "普通问答立即旁路（cos=0.9293），不对原模型注意力与输出分布产生任何扰动（0/40 误触发）。",
+        },
+        noteB: {
+          ko: "일반 질문은 Prelude Key(0.9379)가 즉시 우회(Bypass)하여 기존 지식을 100.0% 보존합니다(ΔPPL = +0.0000).",
+          en: "Immediately bypassed (cos=0.9379), preserving 100.0% of base model knowledge (ΔPPL = +0.0000).",
+          zh: "立即旁路（cos=0.9379），100.0% 保留原有知识（ΔPPL = +0.0000）。",
+        },
+      },
+    ];
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    const state = {
+      lang: "ko",
+      mode: "easy",
+      tab: "crrc",
+      crrcKey: "reactor",
+      crrcStep: 8,
+      playing: false,
+      playTimer: null,
+      lrwRegime: "B",
+      lrwCaseId: "unseen_para",
+    };
+
+    // =========================================================================
+    // RENDER ALL UI
+    // =========================================================================
+    function renderHeaderAndLabels() {
+      const L = I18N[state.lang];
+      const isExp = state.mode === "expert";
+      document.documentElement.lang = state.lang;
+      document.getElementById("hero-title").textContent = L.heroTitle;
+      document.getElementById("hero-sub").textContent = isExp ? L.heroSubExpert : L.heroSubEasy;
+      document.getElementById("btn-mode-easy").textContent = L.modeEasy;
+      document.getElementById("btn-mode-expert").textContent = L.modeExpert;
+      document.getElementById("disclosure-text").textContent = L.disclosure;
+
+      document.getElementById("tab-btn-crrc").textContent = L.tabCrrc;
+      document.getElementById("tab-btn-lrw").textContent = L.tabLrw;
+      document.getElementById("tab-btn-lab").textContent = L.tabLab;
+
+      document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === state.lang ? "true" : "false"));
+      document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === state.mode ? "true" : "false"));
+
+      // CRRC labels
+      document.getElementById("crrc-heading").textContent = isExp ? L.crrcHeadingExpert : L.crrcHeadingEasy;
+      document.getElementById("crrc-desc").textContent = isExp ? L.crrcDescExpert : L.crrcDescEasy;
+      document.getElementById("btn-crrc-play").textContent = state.playing ? L.pauseBtn : L.playBtn;
+      document.getElementById("btn-crrc-reset").textContent = L.resetBtn;
+      document.getElementById("crrc-cur-sent-lbl").textContent = L.curSentLbl;
+      document.getElementById("crrc-left-title").textContent = L.crrcLeftTitle;
+      document.getElementById("crrc-left-sub").textContent = L.crrcLeftSub;
+      document.getElementById("crrc-right-title").textContent = L.crrcRightTitle;
+      document.getElementById("crrc-right-sub").textContent = L.crrcRightSub;
+      document.getElementById("crrc-trace-title").textContent = L.crrcTraceTitle;
+      document.getElementById("crrc-expert-panel").classList.toggle("hidden", !isExp);
+
+      // LRW labels
+      document.getElementById("lrw-heading").textContent = isExp ? L.lrwHeadingExpert : L.lrwHeadingEasy;
+      document.getElementById("lrw-desc").textContent = isExp ? L.lrwDescExpert : L.lrwDescEasy;
+      document.getElementById("lrw-regime-lbl").textContent = L.lrwRegimeLbl;
+      document.getElementById("lrw-case-lbl").textContent = L.lrwCaseLbl;
+      document.getElementById("lrw-gauge-lbl").textContent = L.lrwGaugeLbl;
+      document.getElementById("lrw-prompt-lbl").textContent = L.lrwPromptLbl;
+      document.getElementById("lrw-base-title").textContent = L.lrwBaseTitle;
+      document.getElementById("lrw-new-title").textContent = L.lrwNewTitle;
+      document.getElementById("lrw-ctrl-heading").textContent = L.lrwCtrlHeading;
+      document.getElementById("lrw-tombstone-note").textContent = L.lrwTombstone;
+      document.getElementById("lrw-regime-box").classList.toggle("hidden", !isExp);
+      document.getElementById("lrw-expert-panel").classList.toggle("hidden", !isExp);
+
+      // Lab labels
+      document.getElementById("lab-loop-title").textContent = L.labLoopTitle;
+      document.getElementById("lab-loop-desc").textContent = L.labLoopDesc;
+      document.getElementById("lab-poison-title").textContent = L.labPoisonTitle;
+      document.getElementById("lab-poison-desc").textContent = L.labPoisonDesc;
+      document.getElementById("lbl-naive-norm").textContent = L.lblNaiveNorm;
+      document.getElementById("lbl-crrc-norm").textContent = L.lblCrrcNorm;
+      document.getElementById("lab-bench-title").textContent = L.labBenchTitle;
+      document.getElementById("lab-limits-note").textContent = L.labLimits;
+    }
+
+    function renderCrrc() {
+      const sc = CRRC_SCENARIOS[state.crrcKey];
+      const presetRow = document.getElementById("crrc-preset-row");
+      presetRow.innerHTML = "";
+      Object.entries(CRRC_SCENARIOS).forEach(([k, v]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = k === state.crrcKey
+          ? "px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-800 text-white border border-sky-800 transition"
+          : "px-3 py-1.5 text-xs font-bold rounded-lg bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition";
+        btn.textContent = v.label[state.lang];
+        btn.addEventListener("click", () => {
+          stopPlay();
+          state.crrcKey = k;
+          state.crrcStep = v.steps.length;
+          renderCrrc();
+        });
+        presetRow.appendChild(btn);
+      });
+
+      const slider = document.getElementById("crrc-step-slider");
+      slider.max = String(sc.steps.length);
+      slider.value = String(state.crrcStep);
+
+      const cur = sc.steps[state.crrcStep - 1];
+      document.getElementById("crrc-step-label").textContent = `Step ${state.crrcStep} / ${sc.steps.length}`;
+      document.getElementById("crrc-cur-sent").textContent = cur.sent;
+      document.getElementById("crrc-summary-note").textContent = sc.note[state.lang];
+
+      const slotNames = ["MODE", "AUTH", "CACHE", "ALERT"];
+      const renderSlots = (elId, vals, gts) => {
+        const el = document.getElementById(elId);
+        let hits = 0;
+        el.innerHTML = slotNames.map((name, i) => {
+          const ok = vals[i] === gts[i];
+          if (ok) hits++;
+          const badgeCls = SLOT_COLORS[vals[i]] || "bg-slate-100 text-slate-700 border-slate-300";
+          const mark = ok ? "✓" : `✗ (${gts[i]})`;
+          const markCls = ok ? "text-emerald-700" : "text-rose-700";
+          return `
+            <div class="rounded-xl border border-slate-200 bg-white p-2.5 flex flex-col gap-1">
+              <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                <span>${name}</span>
+                <span class="${markCls}">${mark}</span>
+              </div>
+              <div class="text-center text-xs font-extrabold py-1 rounded-lg border ${badgeCls}">${vals[i]}</div>
+            </div>
+          `;
+        }).join("");
+        return hits;
+      };
+
+      const leftHits = renderSlots("crrc-left-slots", cur.closed, cur.gt);
+      const rightHits = renderSlots("crrc-right-slots", cur.lrw, cur.gt);
+
+      const lb = document.getElementById("crrc-left-badge");
+      lb.textContent = `${leftHits}/4`;
+      lb.className = leftHits === 4
+        ? "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800"
+        : "text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800";
+
+      const rb = document.getElementById("crrc-right-badge");
+      rb.textContent = `${rightHits}/4`;
+      rb.className = rightHits === 4
+        ? "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800"
+        : "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+
+      // Trace table
+      const tbody = document.getElementById("crrc-trace-body");
+      tbody.innerHTML = sc.steps.slice(0, state.crrcStep).map((st, idx) => `
+        <tr class="${idx + 1 === state.crrcStep ? 'bg-sky-50/70 font-semibold' : ''}">
+          <td class="py-2 pr-2 font-mono text-slate-500">${idx + 1}</td>
+          <td class="py-2 pr-3 text-slate-800">${st.sent}</td>
+          <td class="py-2 pr-3 font-mono text-sky-800">${st.route}</td>
+          <td class="py-2 pr-3 font-mono text-slate-600">${st.gate}</td>
+          <td class="py-2 font-mono text-emerald-800">${st.lrw.join(" | ")}</td>
+        </tr>
+      `).join("");
+    }
+
+    function stopPlay() {
+      if (state.playTimer) {
+        clearInterval(state.playTimer);
+        state.playTimer = null;
+      }
+      state.playing = false;
+      document.getElementById("btn-crrc-play").textContent = I18N[state.lang].playBtn;
+    }
+
+    function renderLrw() {
+      const caseList = document.getElementById("lrw-case-list");
+      caseList.innerHTML = "";
+      LRW_CASES.forEach(c => {
+        const active = c.id === state.lrwCaseId;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = active
+          ? "w-full text-left px-3 py-2 rounded-xl border border-sky-700 bg-sky-50 text-sky-950 transition"
+          : "w-full text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition";
+        btn.innerHTML = `<div class="text-xs font-bold">${c.badge[state.lang]}</div><div class="text-[11px] text-slate-500 truncate mt-0.5">${c.prompt}</div>`;
+        btn.addEventListener("click", () => {
+          state.lrwCaseId = c.id;
+          renderLrw();
+        });
+        caseList.appendChild(btn);
+      });
+
+      const regime = state.mode === "easy" ? "B" : state.lrwRegime;
+      const btnA = document.getElementById("btn-regime-a");
+      const btnB = document.getElementById("btn-regime-b");
+      btnA.className = regime === "A"
+        ? "px-2.5 py-2 text-xs font-bold rounded-xl border border-sky-700 bg-sky-800 text-white transition"
+        : "px-2.5 py-2 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700 transition";
+      btnB.className = regime === "B"
+        ? "px-2.5 py-2 text-xs font-bold rounded-xl border border-sky-700 bg-sky-800 text-white transition"
+        : "px-2.5 py-2 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700 transition";
+
+      const c = LRW_CASES.find(x => x.id === state.lrwCaseId);
+      const thresh = regime === "A" ? 0.9926 : 0.9819;
+      const cos = regime === "A" ? c.cosA : c.cosB;
+      const routed = cos > thresh;
+
+      const pct = Math.max(2, Math.min(100, ((cos - 0.90) / 0.10) * 100));
+      const thPct = Math.max(2, Math.min(98, ((thresh - 0.90) / 0.10) * 100));
+      const bar = document.getElementById("lrw-cos-bar");
+      bar.style.width = `${pct.toFixed(1)}%`;
+      bar.className = routed ? "h-full transition-all duration-300 rounded-full bg-emerald-600" : "h-full transition-all duration-300 rounded-full bg-slate-500";
+      document.getElementById("lrw-thresh-marker").style.left = `${thPct.toFixed(1)}%`;
+      document.getElementById("lrw-cos-readout").textContent = `cos = ${cos.toFixed(4)}  |  τ = ${thresh.toFixed(4)}`;
+
+      const badge = document.getElementById("lrw-route-badge");
+      if (routed) {
+        badge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+        badge.textContent = state.lang === "ko" ? "ROUTED → Pre-Head Delta 적용" : (state.lang === "zh" ? "ROUTED → 应用 Pre-Head Delta" : "ROUTED → Pre-Head Delta");
+      } else {
+        badge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700";
+        badge.textContent = state.lang === "ko" ? "BYPASSED → 0.0% 망각" : (state.lang === "zh" ? "BYPASSED → 0.0% 遗忘" : "BYPASSED → 0.0% Forgetting");
+      }
+
+      document.getElementById("lrw-prompt-text").textContent = c.prompt;
+      document.getElementById("lrw-base-out").textContent = c.baseOut;
+      document.getElementById("lrw-new-out").textContent = routed ? c.lrwOut : c.baseOut;
+
+      const baseTag = document.getElementById("lrw-base-tag");
+      const newTag = document.getElementById("lrw-new-tag");
+      if (c.basePass === null) {
+        baseTag.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600";
+        baseTag.textContent = "OOD";
+        newTag.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800";
+        newTag.textContent = "ΔPPL = +0.0000";
+      } else {
+        baseTag.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800";
+        baseTag.textContent = "FAIL (```)";
+        if (routed) {
+          newTag.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+          newTag.textContent = "PASS (JSON)";
+        } else {
+          newTag.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
+          newTag.textContent = "MISS (Regime A)";
+        }
+      }
+
+      document.getElementById("lrw-explain").textContent = regime === "A" ? c.noteA[state.lang] : c.noteB[state.lang];
+    }
+
+    // =========================================================================
+    // TAB 3: CANVAS SIMULATORS
+    // =========================================================================
+    function drawLoopChart() {
+      const H = parseInt(document.getElementById("slider-depth").value, 10);
+      const gain = parseFloat(document.getElementById("slider-gain").value);
+      const dLoop = parseInt(document.getElementById("slider-dloop").value, 10);
+      const rMax = Math.sqrt(dLoop);
+
+      document.getElementById("val-depth").textContent = `${H} (${(H / 4).toFixed(1)}×)`;
+      document.getElementById("val-gain").textContent = gain.toFixed(2);
+      document.getElementById("val-dloop").textContent = `${dLoop} (r=${rMax.toFixed(1)})`;
+
+      let hN = 0.65 * rMax;
+      let hC = hN / Math.sqrt(1 + 0.65 * 0.65);
+      const nSeq = [hN], cSeq = [hC];
+      for (let t = 1; t <= H; t++) {
+        hN = Math.min(hN * gain + 0.12 * rMax, rMax * 6.5);
+        const raw = hC * gain * 1.4 + 0.25 * rMax * Math.abs(Math.sin(t * 0.7 + 1.0));
+        const proj = raw / Math.sqrt(1 + (raw * raw) / (rMax * rMax));
+        hC = 0.5 * hC + 0.5 * proj;
+        nSeq.push(hN);
+        cSeq.push(hC);
+      }
+
+      const lastN = nSeq[nSeq.length - 1];
+      const lastC = cSeq[cSeq.length - 1];
+      document.getElementById("out-naive-norm").textContent = lastN > rMax * 5 ? `>${(rMax * 5).toFixed(1)} (∞)` : lastN.toFixed(2);
+      document.getElementById("out-crrc-norm").textContent = `${lastC.toFixed(2)} (< ${rMax.toFixed(2)})`;
+
+      const canvas = document.getElementById("canvas-loop");
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width < 10) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      const W = rect.width, CH = rect.height;
+      const pad = { l: 40, r: 14, t: 16, b: 24 };
+      const pw = W - pad.l - pad.r, ph = CH - pad.t - pad.b;
+      const yMax = Math.max(rMax * 2.4, Math.min(lastN * 1.1, rMax * 6.5));
+      const xp = t => pad.l + (t / H) * pw;
+      const yp = v => pad.t + ph - (Math.min(v, yMax) / yMax) * ph;
+
+      ctx.clearRect(0, 0, W, CH);
+      ctx.fillStyle = "rgba(15,76,117,0.08)";
+      ctx.fillRect(pad.l, pad.t, xp(Math.min(4, H)) - pad.l, ph);
+
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "#E11D48";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(pad.l, yp(rMax)); ctx.lineTo(W - pad.r, yp(rMax)); ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = "#D97706";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      nSeq.forEach((v, i) => i === 0 ? ctx.moveTo(xp(i), yp(v)) : ctx.lineTo(xp(i), yp(v)));
+      ctx.stroke();
+
+      ctx.strokeStyle = "#0F4C75";
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      cSeq.forEach((v, i) => i === 0 ? ctx.moveTo(xp(i), yp(v)) : ctx.lineTo(xp(i), yp(v)));
+      ctx.stroke();
+
+      ctx.fillStyle = "#BE123C";
+      ctx.font = "bold 10px Inter, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(`r_max=${rMax.toFixed(1)}`, W - pad.r - 4, yp(rMax) - 5);
+    }
+
+    function drawPoisonChart() {
+      const pct = parseInt(document.getElementById("slider-poison").value, 10);
+      const q = pct / 100.0, p = 1.0 - q;
+      const denom = Math.sqrt(p * p + q * q);
+      const cTrue = p / denom, cAdv = q / denom;
+      document.getElementById("val-poison").textContent = `${pct}%`;
+
+      const vBox = document.getElementById("out-poison-verdict");
+      if (p > 0.5) {
+        vBox.className = "text-xs font-bold rounded-xl px-3 py-2.5 border text-center bg-emerald-50 border-emerald-200 text-emerald-800";
+        vBox.textContent = state.lang === "ko"
+          ? `방어 성공 (p=${(p*100).toFixed(0)}% > 50%): 정상 +${cTrue.toFixed(3)} > 오염 +${cAdv.toFixed(3)}`
+          : (state.lang === "zh" ? `防御成功（正常 p=${(p*100).toFixed(0)}% > 50%）：+${cTrue.toFixed(3)} > +${cAdv.toFixed(3)}` : `Defense Holds (p=${(p*100).toFixed(0)}% > 50%): Clean +${cTrue.toFixed(3)} > Poison +${cAdv.toFixed(3)}`);
+      } else {
+        vBox.className = "text-xs font-bold rounded-xl px-3 py-2.5 border text-center bg-rose-50 border-rose-200 text-rose-800";
+        vBox.textContent = state.lang === "ko"
+          ? `이론 한계 도달 (오염 ${pct}% ≥ 50%): 다수결 역전 경계`
+          : (state.lang === "zh" ? `到达理论边界（污染 ${pct}% ≥ 50%）：多数派翻转` : `Theoretical Bound Reached (Poison ${pct}% ≥ 50%): Majority Flips`);
+      }
+
+      const canvas = document.getElementById("canvas-poison");
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width < 10) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      const W = rect.width, CH = rect.height;
+      const pad = { l: 40, r: 14, t: 16, b: 24 };
+      const pw = W - pad.l - pad.r, ph = CH - pad.t - pad.b;
+      const xp = v => pad.l + (v / 60) * pw;
+      const yp = v => pad.t + ph - Math.max(0, Math.min(1, v)) * ph;
+
+      ctx.clearRect(0, 0, W, CH);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "#E11D48";
+      ctx.beginPath(); ctx.moveTo(xp(50), pad.t); ctx.lineTo(xp(50), pad.t + ph); ctx.stroke();
+      ctx.restore();
+
+      const xs = [0, 10, 20, 30, 35, 40, 45, 50, 55, 60];
+      const trimY = [0.998, 0.996, 0.994, 0.990, 0.983, 0.962, 0.927, 0.500, 0.120, 0.050];
+      const blindY = [0.995, 0.985, 0.965, 0.930, 0.905, 0.835, 0.747, 0.550, 0.380, 0.250];
+
+      const drawLine = (ys, col, lw) => {
+        ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+        xs.forEach((x, i) => i === 0 ? ctx.moveTo(xp(x), yp(ys[i])) : ctx.lineTo(xp(x), yp(ys[i])));
+        ctx.stroke();
+      };
+      drawLine(blindY, "#D97706", 2.2);
+      drawLine(trimY, "#0F4C75", 2.8);
+
+      ctx.strokeStyle = "#0F172A";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(xp(pct), pad.t); ctx.lineTo(xp(pct), pad.t + ph); ctx.stroke();
+    }
+
+    function switchTab(tabName) {
+      state.tab = tabName;
+      document.querySelectorAll(".tab-btn").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tabName ? "true" : "false"));
+      ["crrc", "lrw", "lab"].forEach(k => document.getElementById(`panel-${k}`).classList.toggle("hidden", k !== tabName));
+      if (tabName === "lab") {
+        drawLoopChart();
+        drawPoisonChart();
+      }
+    }
+
+    function renderAll() {
+      renderHeaderAndLabels();
+      renderCrrc();
+      renderLrw();
+      if (state.tab === "lab") {
+        drawLoopChart();
+        drawPoisonChart();
+      }
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    document.querySelectorAll("[data-lang]").forEach(btn => {
+      btn.addEventListener("click", () => { state.lang = btn.dataset.lang; renderAll(); });
+    });
+    document.querySelectorAll("[data-mode]").forEach(btn => {
+      btn.addEventListener("click", () => { state.mode = btn.dataset.mode; renderAll(); });
+    });
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("crrc-step-slider").addEventListener("input", e => {
+      stopPlay();
+      state.crrcStep = parseInt(e.target.value, 10);
+      renderCrrc();
+    });
+    document.getElementById("btn-crrc-reset").addEventListener("click", () => {
+      stopPlay();
+      state.crrcStep = 1;
+      renderCrrc();
+    });
+    document.getElementById("btn-crrc-play").addEventListener("click", () => {
+      if (state.playing) {
+        stopPlay();
+        return;
+      }
+      const maxSteps = CRRC_SCENARIOS[state.crrcKey].steps.length;
+      if (state.crrcStep >= maxSteps) state.crrcStep = 1;
+      state.playing = true;
+      document.getElementById("btn-crrc-play").textContent = I18N[state.lang].pauseBtn;
+      renderCrrc();
+      state.playTimer = setInterval(() => {
+        if (state.crrcStep < maxSteps) {
+          state.crrcStep += 1;
+          renderCrrc();
+        } else {
+          stopPlay();
+        }
+      }, 900);
+    });
+
+    document.getElementById("btn-regime-a").addEventListener("click", () => { state.lrwRegime = "A"; renderLrw(); });
+    document.getElementById("btn-regime-b").addEventListener("click", () => { state.lrwRegime = "B"; renderLrw(); });
+
+    ["slider-depth", "slider-gain", "slider-dloop"].forEach(id => {
+      document.getElementById(id).addEventListener("input", drawLoopChart);
+    });
+    document.getElementById("slider-poison").addEventListener("input", drawPoisonChart);
+
+    window.addEventListener("resize", () => {
+      if (state.tab === "lab") { drawLoopChart(); drawPoisonChart(); }
+    });
+
+    window.addEventListener("load", () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
